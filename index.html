@@ -49,11 +49,17 @@ button,input,select,textarea{font:inherit;color:inherit}
 #intro p span{display:inline-block;animation:up .8s .2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lift{to{transform:translateY(-100%);visibility:hidden}}@keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
-#cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);display:none;place-items:center;transition:width .3s,height .3s,margin .3s}
-#cur.on{display:grid}
-#cur.big{width:78px;height:78px;margin:-39px 0 0 -39px}
-#cur span{font-size:13px;font-weight:800;color:var(--acc-ink);opacity:0;transition:opacity .2s}
-#cur.big span{opacity:1}
+#cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;width:0;height:0;display:none;color:var(--acc)}
+#cur.on{display:block}
+#cur svg{position:absolute;left:-18px;top:-18px;width:36px;height:36px;max-width:none;overflow:visible;animation:spin 9s linear infinite;transition:scale .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#cur span{position:absolute;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink);font-size:14px;font-weight:800;scale:0;transition:scale .35s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .25s}
+#cur circle{transition:opacity .2s}#cur.act circle{opacity:0}
+#cur.act svg{scale:2.1;opacity:.6;animation-duration:3s}
+#cur.ink{color:#13211f}
+#cur.big svg,#cur.wet svg,#cur.off svg{scale:0}
+#cur.big span{scale:1}
+#cur.wet span{scale:.7;background:#7fe9ff1f;box-shadow:inset 0 0 0 2px #bff4ffcc;animation:pulse 1.6s ease-out infinite}
+@keyframes spin{to{rotate:360deg}}@keyframes pulse{50%{scale:.85}}
 header{position:sticky;top:0;z-index:40;background:var(--deep);color:var(--on);padding-inline:max(5vw,16px)}
 .hd{max-width:1240px;margin:auto;display:flex;align-items:center;gap:8px;padding-block:10px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:27px;margin-right:auto;line-height:1;white-space:nowrap}
@@ -69,7 +75,7 @@ nav a:hover{opacity:1;background:#ffffff14}
 @media(max-width:480px){#savedBtn span,.bl{display:none}.bs{display:inline}.logo{font-size:23px}.logo svg{width:28px}}
 </style>
 <div id="intro" aria-hidden="true"><div><svg viewBox="0 0 40 40"><path class="arc" d="M8 27a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 31h32" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><p><span>Araw Estates</span></p></div></div>
-<div id="cur" aria-hidden="true"><span>View</span></div>
+<div id="cur" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="6" fill="currentColor"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span></span></div>
 
 <header>
  <div class="hd">
@@ -79,6 +85,7 @@ nav a:hover{opacity:1;background:#ffffff14}
   <a class="btn" href="#contact"><span class="bl">Book a viewing</span><span class="bs">Book</span></a>
  </div>
  <div id="prog"></div>
+ <svg id="psun" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="currentColor"/><path d="M20 2v5M20 33v5M2 20h5M33 20h5M7.3 7.3l3.5 3.5M29.2 29.2l3.5 3.5M32.7 7.3l-3.5 3.5M10.8 29.2l-3.5 3.5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
 </header>
 
 <style>
@@ -294,7 +301,8 @@ nav a:hover{opacity:1;background:#ffffff14}
     </div>
    </form>
   </div>
-  <div class="out" aria-live="polite">
+  <div class="out">
+   <span class="sr" id="cSay" role="status"></span>
    <span>Estimated monthly amortization</span>
    <b class="big" id="cMon"></b>
    <span id="cSub"></span>
@@ -513,8 +521,58 @@ dialog[open]{animation:pop .55s cubic-bezier(.2,.8,.2,1)}
 <div class="tray" id="tray" hidden><span class="tl" id="trayL"></span><div class="tc" id="trayC"></div><button class="lnk" type="button" id="cmpClr">Clear</button><button class="btn" type="button" id="cmpGo">Compare</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<style>
+/* motion: works with motion.js. html.mo is only set when the visitor allows motion */
+.btn,#play,.heart{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,translate .4s cubic-bezier(.2,.8,.2,1)}
+.btn:active,#play:active,.chips button:active{transform:scale(.94)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tip{position:absolute;z-index:2;right:16px;bottom:112px;padding:6px 13px;border-radius:99px;background:#fbfaf7e6;color:#13211f;font-size:13px;font-weight:700;pointer-events:none;transition:opacity .5s;animation:fade .6s 3.4s backwards,bob 2.2s 4s ease-in-out infinite}
+.tip.gone{opacity:0}
+@keyframes bob{50%{translate:0 -6px}}
+header{overflow-x:clip}
+#psun{position:absolute;left:-10px;bottom:-9px;width:20px;height:20px;color:var(--acc);pointer-events:none;filter:drop-shadow(0 0 6px #ffd98a)}
+#hero,#contact{background-image:radial-gradient(460px circle at var(--gx,-600px) var(--gy,-600px),#e3b87330,#e3b87300)}
+.mo .stage{animation:open 1.4s 1.35s cubic-bezier(.2,.8,.2,1) backwards}
+.mo .lede{animation:ru .9s 1.8s cubic-bezier(.2,.8,.2,1) backwards}
+.mo .hsf{animation:ru .9s 2s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes open{from{clip-path:inset(100% 0 0 0 round 30px);transform:translateY(70px) scale(1.05)}to{clip-path:inset(0 0 0 0 round 30px)}}
+@keyframes ru{from{opacity:0;transform:translateY(36px)}}
+.pre{opacity:0!important}
+.spl .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.spl .w>span{display:inline-block;transform:translateY(115%) rotate(4deg);transform-origin:0 100%;transition:transform .95s cubic-bezier(.2,.8,.2,1) calc(var(--d)*75ms)}
+.spl.in .w>span{transform:none}
+.card,.pic{overflow:hidden;overflow:clip}
+@supports(animation-timeline:view()){
+.mo .pic{view-timeline:--ph block}
+.mo .pic>img:not(.sl){scale:1.16;animation:fade .6s,par linear both;animation-timeline:auto,--ph}
+@keyframes par{from{translate:0 -6.5%}to{translate:0 6.5%}}
+}
+.glint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,#fff0 38%,#fff8df99 50%,#fff0 62%);transform:translateX(-110%);animation:glint 1s ease-in-out}
+@keyframes glint{to{transform:translateX(110%)}}
+.pic img.sl{position:absolute;inset:0;animation:fade .8s,kb 5s linear forwards}
+@keyframes kb{from{scale:1.02}to{scale:1.12}}
+.bars{position:absolute;z-index:1;left:12px;right:66px;bottom:19px;display:flex;gap:4px;pointer-events:none;animation:fade .4s}
+.bars i{flex:1;height:3px;border-radius:3px;background:#ffffff70;overflow:hidden}
+.bars .d{background:#fff}
+.bars .n::after{content:"";display:block;height:100%;background:#fff;transform-origin:0 50%;animation:fill 2.3s linear both}
+@keyframes fill{from{transform:scaleX(0)}}
+.mo .steps::after{content:"";position:absolute;left:0;right:0;top:27px;height:2px;background:var(--acc);transform:scaleX(var(--k,0));transform-origin:0 50%}
+.steps li{z-index:1}
+.steps .n{transition:background .4s,color .4s,border-color .4s,scale .5s cubic-bezier(.3,1.9,.5,1)}
+.steps li.on .n{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);scale:1.1}
+.burst{position:fixed;z-index:130;width:0;height:0;pointer-events:none;color:var(--acc)}
+.burst b{position:absolute;left:-1.5px;top:-6px;width:3px;height:12px;border-radius:3px;background:currentColor;transform:rotate(var(--a)) translateY(-10px);animation:ray .55s cubic-bezier(.2,.8,.2,1) forwards}
+.burst.big b{width:4px;left:-2px;animation:rayb .75s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes ray{to{transform:rotate(var(--a)) translateY(-30px) scaleY(.1);opacity:0}}
+@keyframes rayb{to{transform:rotate(var(--a)) translateY(-52px) scaleY(.1);opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:820px){.mo .steps::after{left:27px;right:auto;top:0;bottom:0;width:2px;height:auto;transform:scaleY(var(--k,0));transform-origin:50% 0}}
+@media(max-width:640px){.tip{bottom:14px}}
+@media print{.pre{opacity:1!important}.spl .w>span{transform:none}}
+</style>
 <script src="listings.js"></script>
 <script src="photos.js"></script>
+<script src="motion.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -625,29 +683,30 @@ function plan(p){
 const bucket=t=>t<.3?'day':t<.72?'gold':'night';
 const root=document.documentElement;
 const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
-let T=dark?1:.42,TOD=bucket(T),picked=false;
+let T=RM?(dark?1:.42):0,TOD=bucket(T),picked=false;
 const stage=$('#stage'),todI=$('#tod');
 
 const ease=(a,b)=>{const k=Math.min(1,Math.max(0,(T-a)/(b-a)));return k*k*(3-2*k)};
 const LIGHT=['day','gold','night'].map(n=>{const i=new Image();i.alt='';i.decoding='async';i.draggable=false;i.dataset.n=n;stage.querySelector('.cv').append(i);return i});
 const loadLight=i=>{i.sizes='(max-width:900px) 92vw, 640px';i.srcset=`images/hero-${i.dataset.n}-sm.webp 800w, images/hero-${i.dataset.n}.webp 1240w`;i.src=`images/hero-${i.dataset.n}.webp`};
 {const first=LIGHT[['day','gold','night'].indexOf(TOD)],rest=()=>LIGHT.filter(i=>i!==first).forEach(loadLight);first.fetchPriority='high';['load','error'].forEach(e=>first.addEventListener(e,rest,{once:true}));loadLight(first)}
+const W=Motion.hero(stage,LIGHT);
 function setT(t,from){
  T=Math.min(1,Math.max(0,t));
- LIGHT[1].style.opacity=ease(.08,.42);LIGHT[2].style.opacity=ease(.5,.94);
+ const g=LIGHT[1].style.opacity=ease(.08,.42),n=LIGHT[2].style.opacity=ease(.5,.94);if(W)W.light(+g,+n);
  if(from!=='slider')todI.value=Math.round(T*100);
  const nb=bucket(T);
- const first=!picked&&from!=='init';if(first)picked=true;
+ const first=!picked&&from!=='init'&&from!=='auto';if(first)picked=true;
  if(nb!==TOD||first||from==='init'){TOD=nb;$('#todL').textContent=TODL[TOD];
   $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',picked&&bucket(+b.dataset.t)===TOD));
   if(picked)$('#grid').dataset.tod=TOD;
   $$('#grid .card').forEach(c=>{const p=byId[c.dataset.id];if(p&&!p.imgs.length)c.querySelector('.pic').innerHTML=art(p,TOD)});}
 }
-let playing=false,dir=1,tw=null;
+let playing=!RM,auto=!RM,hold=3,dir=1,tw=null;$('#play').setAttribute('aria-pressed',playing);
 const tween=b=>{if(RM){setT(b);return}tw={a:T,b,k:0}};
-todI.addEventListener('input',()=>{tw=null;setT(todI.value/100,'slider')});
-$('#play').addEventListener('click',e=>{playing=!playing;tw=null;e.currentTarget.setAttribute('aria-pressed',playing);if(playing&&T>=1)dir=-1;if(playing&&T<=0)dir=1});
-$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playing=false;$('#play').setAttribute('aria-pressed','false');tween(+b.dataset.t)});
+todI.addEventListener('input',()=>{tw=null;playing=auto=false;$('#play').setAttribute('aria-pressed','false');setT(todI.value/100,'slider')});
+$('#play').addEventListener('click',e=>{playing=!playing;auto=false;hold=0;tw=null;e.currentTarget.setAttribute('aria-pressed',playing);if(playing&&T>=1)dir=-1;if(playing&&T<=0)dir=1});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playing=auto=false;$('#play').setAttribute('aria-pressed','false');tween(+b.dataset.t)});
 
 /* ---------- listings ---------- */
 const S={type:'all',loc:'',bed:0,max:40,sort:'feat',avail:false,saved:false,q:''};
@@ -772,7 +831,7 @@ if(FINE&&!RM){let last=null;grid.addEventListener('pointermove',e=>{const c=e.ta
 const cP=$('#cProp'),cPr=$('#cPrice'),cDp=$('#cDp'),cY=$('#cYrs'),cR=$('#cRate');
 cP.innerHTML=P.filter(p=>p.status!=='sold').map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${mil(p.price)}</option>`).join('')+'<option value="">Custom price</option>';
 function calc(){const price=Math.max(0,+cPr.value||0),dp=+cDp.value,y=+cY.value,rate=Math.max(0,+cR.value||0),down=price*dp/100,loan=price-down,m=pmt(loan,rate,y),int=Math.max(0,m*y*12-loan),all=down+loan+int||1;
- $('#cDpL').textContent=dp+'%';$('#cYrsL').textContent=y+' years';$('#cMon').textContent=peso(m);$('#cSub').textContent=`for ${y} years at ${rate}% a year`;
+ $('#cDpL').textContent=dp+'%';$('#cYrsL').textContent=y+' years';if(calc.v!=null&&calc.v!==m)Motion.roll($('#cMon'),peso(m),calc.v,450);else if(calc.v==null)$('#cMon').textContent=peso(m);if(calc.v!=null){clearTimeout(calc.s);calc.s=setTimeout(()=>$('#cSay').textContent=peso(m)+' a month',700)}calc.v=m;$('#cSub').textContent=`for ${y} years at ${rate}% a year`;
  $('#cDown').textContent=peso(down);$('#cLoan').textContent=peso(loan);$('#cInt').textContent=peso(int);$('#cInc').textContent='about '+peso(m/.33);
  $('#bD').style.width=(down/all*100)+'%';$('#bL').style.width=(loan/all*100)+'%';$('#bI').style.width=(int/all*100)+'%'}
 cP.addEventListener('change',()=>{const p=byId[cP.value];if(p)cPr.value=p.price;calc()});
@@ -812,19 +871,23 @@ $('#cred').innerHTML='Unsplash photos by '+[...new Map(P.flatMap(p=>p.imgs).map(
 
 /* ---------- motion: cursor, progress, loop ---------- */
 const cu=$('#cur'),prog=$('#prog');let mx=-200,my=-200,cx=-200,cy=-200;
-if(FINE&&!RM)addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const t=e.target.closest&&e.target.closest('.pic');cu.classList.add('on');cu.classList.toggle('big',!!t);cu.firstChild.textContent='View'},{passive:true});
+const look=el=>{const c=s=>el&&el.closest&&el.closest(s),pic=c('.pic'),btn=!pic&&c('a,button,summary,label.sw,label.cmp'),txt=c('input,select,textarea'),wet=!btn&&!txt&&c('.cv')&&W&&W.isWet({clientX:mx,clientY:my});
+ cu.className='on'+(pic?' big':wet?' wet':txt?' off':btn?' act':'')+(c('.marq,.btn,#play')?' ink':'');if(pic)cu.lastChild.textContent='View'};
+if(FINE&&!RM){addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(!cu.classList.contains('on')){cx=e.clientX;cy=e.clientY}mx=e.clientX;my=e.clientY;look(e.target)},{passive:true});
+ let sq=0;addEventListener('scroll',()=>{if(!sq&&cu.classList.contains('on'))sq=setTimeout(()=>{sq=0;look(document.elementFromPoint(mx,my))},90)},{passive:true})}
 document.addEventListener('pointerleave',()=>cu.classList.remove('on'));
 let lastT=performance.now();
 function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);setT(tw.a+(tw.b-tw.a)*e,'tw');if(tw.k>=1)tw=null}
- else if(playing){let t=T+dt*.11*dir;if(t>=1){t=1;dir=-1}if(t<=0){t=0;dir=1}setT(t,'play')}
- if(cu.classList.contains('on')){cx+=(mx-cx)*.22;cy+=(my-cy)*.22;cu.style.transform=`translate(${cx}px,${cy}px)`}
- const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`;
+ else if(playing&&scrollY<innerHeight){if(hold>0)hold-=dt;else{let t=T+dt*.12*dir;if(t>=1){t=1;dir=-1;hold=3.5}if(t<=0){t=0;dir=1;hold=2}setT(t,auto?'auto':'play')}}
+ if(cu.classList.contains('on')){const q=1-Math.exp(-dt*15);cx+=(mx-cx)*q;cy+=(my-cy)*q;cu.style.transform=`translate(${cx}px,${cy}px)`}
+ const h=document.documentElement.scrollHeight-innerHeight,k=h>0?Math.min(1,scrollY/h):0;prog.style.transform=`scaleX(${k})`;
+ if(W)W.frame(dt);PG.frame(dt,k);
  requestAnimationFrame(tick)}
 
 /* ---------- export + start ---------- */
 $('#savedN').textContent=saved.size;
-render();setT(T,'init');requestAnimationFrame(tick);
+render();setT(T,'init');const PG=Motion.page(id=>byId[id]&&byId[id].imgs);requestAnimationFrame(tick);
 if(byId[location.hash.slice(1)])setTimeout(()=>openP(location.hash.slice(1),false),RM?0:1300);
 }
 </script>
