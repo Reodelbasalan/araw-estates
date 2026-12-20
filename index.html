@@ -97,18 +97,15 @@ nav a:hover{opacity:1;background:#ffffff14}
 .hsf select{appearance:none;-webkit-appearance:none;background:transparent;border:0;font-size:16px;font-weight:700;padding:2px 0;color:var(--on);cursor:pointer;min-height:30px}
 .hsf option{color:#0f201f;background:#fff}
 .hsf .btn{min-height:60px;border-radius:20px}
-.stage{grid-area:s;position:relative;aspect-ratio:1.12;border-radius:30px;overflow:hidden;background:linear-gradient(var(--skyT,#ff8656),var(--skyB,#ffd49c));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.stage.drag{cursor:grabbing}
-.stage::before{content:"";position:absolute;inset:0;opacity:var(--night,0);background-image:radial-gradient(1.4px 1.4px at 8% 12%,#fff 60%,#0000),radial-gradient(1px 1px at 22% 28%,#fff 60%,#0000),radial-gradient(1.6px 1.6px at 35% 8%,#fff 60%,#0000),radial-gradient(1px 1px at 48% 22%,#fff 60%,#0000),radial-gradient(1.4px 1.4px at 62% 10%,#fff 60%,#0000),radial-gradient(1px 1px at 74% 30%,#fff 60%,#0000),radial-gradient(1.6px 1.6px at 88% 16%,#fff 60%,#0000),radial-gradient(1px 1px at 94% 36%,#fff 60%,#0000),radial-gradient(1.2px 1.2px at 16% 40%,#fff 60%,#0000),radial-gradient(1px 1px at 56% 38%,#fff 60%,#0000)}
-.cv{position:absolute;inset:0}
-.cv canvas,.cv svg{width:100%!important;height:100%!important;display:block}
+.stage{grid-area:s;position:relative;aspect-ratio:1.12;border-radius:30px;overflow:hidden;background:#14262f}
+.cv{position:absolute;inset:0;overflow:hidden}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:22% 50%;opacity:0;animation:drift 26s ease-in-out infinite alternate}
+.cv img:first-child{opacity:1}
+@keyframes drift{to{transform:scale(1.06)}}
 .feat{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:18px;background:#0a1f1dcc;color:var(--on);max-width:calc(100% - 28px)}
 .feat p{margin:0;font-size:13px;line-height:1.35}
 .feat b{display:block;font-size:15px}
 .feat .btn{min-height:44px;padding:0 16px;font-size:14px}
-.hint{position:absolute;right:16px;top:20px;margin:0;font-size:13px;font-weight:700;color:#13211f;background:#fbfaf7e6;padding:6px 12px;border-radius:99px;transition:opacity .5s;animation:nudge 2.4s 2.4s ease-in-out 3}
-.hint.gone{opacity:0}
-@keyframes nudge{50%{transform:translateX(-8px)}}
 .todc{position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 14px;padding:10px 16px 8px 10px;border-radius:20px;background:#0a1f1dcc;color:var(--on)}
 .todc label{font-size:13px;opacity:.85;grid-column:2}
 .todc label b{opacity:1;color:#fff;margin-left:4px}
@@ -124,7 +121,7 @@ nav a:hover{opacity:1;background:#ffffff14}
 .stats b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.6vw,46px);line-height:1.1}
 .stats span{font-size:14px;opacity:.75}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "s" "f"}.stage{aspect-ratio:1.05}}
-@media(max-width:640px){.hsf{grid-template-columns:minmax(0,1fr)}.hsf label{padding:8px 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat p{display:none}.feat{padding:6px}.hint{top:72px;right:14px}}
+@media(max-width:640px){.hsf{grid-template-columns:minmax(0,1fr)}.hsf label{padding:8px 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{aspect-ratio:auto}.cv{position:relative;aspect-ratio:1.19}.feat,.todc{position:static;max-width:none;border-radius:0;background:none}.feat{justify-content:space-between;padding:14px 14px 4px 18px}.todc{padding:8px 18px 14px 14px}}
 </style>
 <section id="hero" class="band">
  <div class="wrap hero">
@@ -139,9 +136,8 @@ nav a:hover{opacity:1;background:#ffffff14}
    <button class="btn" type="submit">Search units</button>
   </form>
   <div class="stage" id="stage">
-   <div class="cv" aria-hidden="true"></div>
+   <div class="cv" role="img" aria-label="Casa Narra, a two-storey white house with wood ceilings behind a pool"></div>
    <div class="feat"><p><b>Casa Narra</b>Antipolo, Rizal · ₱18.5M</p><button class="btn" type="button" data-open="casa-narra">View home</button></div>
-   <p class="hint" id="hint" aria-hidden="true">Drag to turn</p>
    <div class="todc">
     <button id="play" type="button" aria-pressed="false" aria-label="Play morning to night"><svg class="pl" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg class="pa" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
     <label for="tod">Time of day <b id="todL">Golden hour</b></label>
@@ -517,7 +513,6 @@ dialog[open]{animation:pop .55s cubic-bezier(.2,.8,.2,1)}
 <div class="tray" id="tray" hidden><span class="tl" id="trayL"></span><div class="tc" id="trayC"></div><button class="lnk" type="button" id="cmpClr">Clear</button><button class="btn" type="button" id="cmpGo">Compare</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="listings.js"></script>
 <script src="photos.js"></script>
 <script>
@@ -625,94 +620,28 @@ function plan(p){
 }
 
 /* ---------- time of day ---------- */
-const K=[
- {top:'#7ec4e3',bot:'#e4f3f7',sun:'#fff3d6',si:1.25,hs:'#e2f2ff',hg:'#62804e',hi:.72,el:.95,az:-.7,glow:0},
- {top:'#ff8656',bot:'#ffd49c',sun:'#ffa35a',si:1.15,hs:'#ffd9bd',hg:'#6d4c3a',hi:.55,el:.2,az:1.1,glow:.45},
- {top:'#06192a',bot:'#1f3d5b',sun:'#a9c2ff',si:.3,hs:'#4a6a96',hg:'#121a22',hi:.38,el:.75,az:-.35,glow:1}];
-const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const mix=(a,b,k)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+/* Hero = one photo in three lights, stacked and cross-faded by the slider.
+   images/hero-day|gold|night.webp are 1240x1040, the -sm files are 800 wide. Keep all three framed the same. */
 const bucket=t=>t<.3?'day':t<.72?'gold':'night';
 const root=document.documentElement;
 const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
 let T=dark?1:.42,TOD=bucket(T),picked=false;
 const stage=$('#stage'),todI=$('#tod');
 
-function make3D(box){
- const T3=window.THREE;if(!T3)return null;
- let R;try{R=new T3.WebGLRenderer({antialias:true,alpha:true});if(!R.getContext())return null}catch(e){return null}
- R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;
- box.querySelector('.cv').appendChild(R.domElement);
- const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(30,1,.5,200);
- const hemi=new T3.HemisphereLight(0xffffff,0x556644,.7);sc.add(hemi);
- const sun=new T3.DirectionalLight(0xffffff,1.2);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
- const sh=sun.shadow.camera;sh.left=-13;sh.right=13;sh.top=13;sh.bottom=-13;sh.near=1;sh.far=90;sun.shadow.bias=-.0006;
- sc.add(sun);sc.add(sun.target);
- const pIn=new T3.PointLight(0xffa955,0,16,2);pIn.position.set(1,1.8,-1);sc.add(pIn);
- const pPool=new T3.PointLight(0x3fe0ff,0,7,2);pPool.position.set(2.4,.7,2.7);sc.add(pPool);
- const G=new T3.Group();sc.add(G);
- const M=(c,o)=>new T3.MeshStandardMaterial(Object.assign({color:c,roughness:.9,metalness:0,flatShading:true},o||{}));
- const mk=(geo,m,x,y,z,par,ns)=>{const o=new T3.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!ns;o.receiveShadow=true;(par||G).add(o);return o};
- const B=(w,h,d)=>new T3.BoxGeometry(w,h,d);
- const con=M(0xf2f0ea),dk=M(0x27302f,{roughness:.5}),wd=M(0xb47b4e),gr=M(0x86ae63),pl=M(0xd9d4c8),dek=M(0xc9a27a),lf=M(0x3e8a50),lf2=M(0x5a9e5c),tr=M(0x8a6a4a),st=M(0xd2cbbd),sofa=M(0x50605e),flr=M(0xd8c3a5);
- const gl=new T3.MeshStandardMaterial({color:0xa8d3e2,metalness:.3,roughness:.05,transparent:true,opacity:.36,depthWrite:false,emissive:0xffb070,emissiveIntensity:0});
- const warm=new T3.MeshStandardMaterial({color:0xeee0cc,emissive:0xffb25a,emissiveIntensity:0,flatShading:true});
- const wat=new T3.MeshStandardMaterial({color:0x4cc4dc,roughness:.2,metalness:.1,emissive:0x22c6e6,emissiveIntensity:.05});
- const lmp=new T3.MeshStandardMaterial({color:0xfff2d8,emissive:0xffc074,emissiveIntensity:0});
- mk(new T3.CylinderGeometry(11,11.4,.7,72),pl,0,-.4,0,0,1);
- mk(new T3.CylinderGeometry(10.6,10.6,.2,72),gr,0,-.04,0,0,1);
- mk(B(8.6,.16,4.8),st,.1,.13,-1);mk(B(10.4,.14,4.4),dek,.4,.12,2.4);
- mk(B(5,.06,2.3),st,2.4,.19,2.7);mk(B(4.6,.04,1.9),wat,2.4,.215,2.7,0,1);
- mk(B(2.6,2.6,4),con,-2.6,1.5,-1);
- mk(B(4.4,.05,3.6),flr,1,.24,-1,0,1);mk(B(4.3,2.4,.1),warm,1,1.42,-2.85);
- mk(B(1.8,.5,.7),sofa,.6,.5,-1.9);mk(B(.9,.3,.6),wd,.8,.4,-.7);mk(B(.5,1.6,.5),lf,2.9,1,-2.3);
- mk(B(4.6,2.55,3.9),gl,1,1.48,-1,0,1);[-1.25,-.1,1.05,2.2,3.28].forEach(x=>mk(B(.07,2.55,.07),dk,x,1.48,.95));
- mk(B(7.8,.24,4.8),con,.1,2.92,-.9);mk(B(6.2,2.3,4),con,-.9,4.19,-.9);
- mk(B(3.7,.9,.02),warm,-2,4.15,1.115,0,1);mk(B(3.9,1.02,.04),gl,-2,4.15,1.14,0,1);
- for(let x=.35;x<2.1;x+=.19)mk(B(.08,2.1,.12),wd,x,4.19,1.17);
- mk(B(6.9,.22,4.7),con,-.9,5.45,-.9);
- [-2.3,-1.4].forEach(x=>{mk(B(.6,.1,1.3),con,x,.3,2.7);const b=mk(B(.6,.1,.6),con,x,.47,1.95);b.rotation.x=-.9});
- for(let i=0;i<4;i++)mk(B(1,.05,.5),st,-3.3,.07,5.1+i*.9,0,1);
- mk(B(12,.9,.2),st,0,.5,-6);
- const LEAF=new T3.ConeGeometry(.32,2.3,4);LEAF.rotateX(Math.PI/2);LEAF.scale(1,.16,1);LEAF.translate(0,0,1.15);
- const palm=(x,z,h,lean,rot)=>{const p=new T3.Group();p.position.set(x,0,z);p.rotation.y=rot;G.add(p);const n=6;
-  for(let i=0;i<n;i++){const t=(i+.5)/n,s=mk(new T3.CylinderGeometry(.1+.05*(1-t),.11+.05*(1-t),h/n+.05,6),tr,lean*t*t,h*t,0,p);s.rotation.z=-Math.atan(2*lean*t/h)}
-  for(let i=0;i<8;i++){const v=new T3.Group();v.position.set(lean,h,0);v.rotation.order='YXZ';v.rotation.y=i/8*Math.PI*2;v.rotation.x=.25+(i%2)*.32;p.add(v);mk(LEAF,i%2?lf:lf2,0,0,0,v)}};
- palm(-6.3,1.8,5.2,.7,.4);palm(5.9,-3.1,4.4,-.6,1.2);palm(6.7,3.6,3.6,.5,2.4);
- const tree=(x,z,s)=>{mk(new T3.CylinderGeometry(.12,.16,1.3*s,6),tr,x,.65*s,z);mk(new T3.IcosahedronGeometry(1.15*s,0),lf2,x,1.9*s,z)};
- tree(-7.2,-3,1.1);tree(-4.6,-5.4,.9);tree(3.6,-6.4,1);tree(-8.4,.6,.8);
- [[-4.5,1.4,.45],[-4.8,.6,.35],[4.6,.9,.5],[5.3,1.9,.35],[-1,-4.3,.5],[2,-4.3,.45],[7.8,-.5,.5],[-8,2.6,.45],[0,6.8,.4]].forEach(([x,z,r])=>mk(new T3.IcosahedronGeometry(r,0),lf,x,r*.7,z));
- [[-3.9,4.4],[-2.5,6.6],[5.5,4.9],[-6,-1.6]].forEach(([x,z])=>{mk(B(.07,.7,.07),dk,x,.4,z);mk(B(.18,.14,.18),lmp,x,.82,z,0,1)});
- const ca=new T3.Color(),cb=new T3.Color(),lc=(o,a,b,k)=>o.set(a).lerp(cb.set(b),k);
- let th=.6,ph=.42,drag=null,vis=true,dirty=true;const hint=$('#hint');
- function apply(t){const[a,b,k]=t<=.5?[K[0],K[1],t*2]:[K[1],K[2],t*2-1],L=(x,y)=>x+(y-x)*k;
-  lc(sun.color,a.sun,b.sun,k);sun.intensity=L(a.si,b.si);lc(hemi.color,a.hs,b.hs,k);lc(hemi.groundColor,a.hg,b.hg,k);hemi.intensity=L(a.hi,b.hi);
-  const el=L(a.el,b.el),az=L(a.az,b.az);sun.position.set(Math.cos(el)*Math.sin(az)*40,Math.sin(el)*40,Math.cos(el)*Math.cos(az)*40);
-  const gw=L(a.glow,b.glow);warm.emissiveIntensity=gw*1.2;gl.emissiveIntensity=gw*.35;lmp.emissiveIntensity=gw*2.5;wat.emissiveIntensity=.05+gw*.7;pIn.intensity=gw*2.2;pPool.intensity=gw*1.6;dirty=true}
- box.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,a,label,.todc,.feat'))return;drag={x:e.clientX,y:e.clientY};try{box.setPointerCapture(e.pointerId)}catch(_){}box.classList.add('drag');hint.classList.add('gone')});
- box.addEventListener('pointermove',e=>{if(!drag)return;th-=(e.clientX-drag.x)*.008;ph=Math.min(.95,Math.max(.12,ph+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY;dirty=true});
- const up=()=>{drag=null;box.classList.remove('drag')};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
- const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(box);
- const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;dirty=true});io.observe(box);
- function frame(dt){if(!vis)return;if(!RM&&!drag){th+=dt*.08;dirty=true}if(!dirty)return;
-  const sy=RM?0:Math.min(1,scrollY/Math.max(1,innerHeight)),d=33*Math.max(1,1.08/cam.aspect),q=ph+sy*.28;
-  cam.position.set(Math.sin(th)*Math.cos(q)*d,Math.sin(q)*d+1.5,Math.cos(th)*Math.cos(q)*d);cam.lookAt(0,1.7-sy,0);R.render(sc,cam);dirty=false}
- return{apply,frame};
-}
-const S3=make3D(stage);
-if(!S3){$('#hint').hidden=true;stage.style.cursor='default'}
+const ease=(a,b)=>{const k=Math.min(1,Math.max(0,(T-a)/(b-a)));return k*k*(3-2*k)};
+const LIGHT=['day','gold','night'].map(n=>{const i=new Image();i.alt='';i.decoding='async';i.draggable=false;i.dataset.n=n;stage.querySelector('.cv').append(i);return i});
+const loadLight=i=>{i.sizes='(max-width:900px) 92vw, 640px';i.srcset=`images/hero-${i.dataset.n}-sm.webp 800w, images/hero-${i.dataset.n}.webp 1240w`;i.src=`images/hero-${i.dataset.n}.webp`};
+{const first=LIGHT[['day','gold','night'].indexOf(TOD)],rest=()=>LIGHT.filter(i=>i!==first).forEach(loadLight);first.fetchPriority='high';['load','error'].forEach(e=>first.addEventListener(e,rest,{once:true}));loadLight(first)}
 function setT(t,from){
  T=Math.min(1,Math.max(0,t));
- const[a,b,k]=T<=.5?[K[0],K[1],T*2]:[K[1],K[2],T*2-1];
- stage.style.setProperty('--skyT',mix(a.top,b.top,k));stage.style.setProperty('--skyB',mix(a.bot,b.bot,k));stage.style.setProperty('--night',Math.max(0,T*2-1).toFixed(3));
+ LIGHT[1].style.opacity=ease(.08,.42);LIGHT[2].style.opacity=ease(.5,.94);
  if(from!=='slider')todI.value=Math.round(T*100);
- if(S3)S3.apply(T);
  const nb=bucket(T);
  const first=!picked&&from!=='init';if(first)picked=true;
  if(nb!==TOD||first||from==='init'){TOD=nb;$('#todL').textContent=TODL[TOD];
   $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',picked&&bucket(+b.dataset.t)===TOD));
   if(picked)$('#grid').dataset.tod=TOD;
-  $$('#grid .card').forEach(c=>{const p=byId[c.dataset.id];if(p&&!p.imgs.length)c.querySelector('.pic').innerHTML=art(p,TOD)});
-  if(!S3)stage.querySelector('.cv').innerHTML=art(byId['casa-narra'],TOD)}
+  $$('#grid .card').forEach(c=>{const p=byId[c.dataset.id];if(p&&!p.imgs.length)c.querySelector('.pic').innerHTML=art(p,TOD)});}
 }
 let playing=false,dir=1,tw=null;
 const tween=b=>{if(RM){setT(b);return}tw={a:T,b,k:0}};
@@ -883,13 +812,12 @@ $('#cred').innerHTML='Unsplash photos by '+[...new Map(P.flatMap(p=>p.imgs).map(
 
 /* ---------- motion: cursor, progress, loop ---------- */
 const cu=$('#cur'),prog=$('#prog');let mx=-200,my=-200,cx=-200,cy=-200;
-if(FINE&&!RM)addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const t=e.target.closest&&e.target.closest('.pic,.stage');cu.classList.add('on');cu.classList.toggle('big',!!t&&!e.target.closest('.todc,.feat'));cu.firstChild.textContent=t&&t.classList.contains('stage')?'Drag':'View'},{passive:true});
+if(FINE&&!RM)addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const t=e.target.closest&&e.target.closest('.pic');cu.classList.add('on');cu.classList.toggle('big',!!t);cu.firstChild.textContent='View'},{passive:true});
 document.addEventListener('pointerleave',()=>cu.classList.remove('on'));
 let lastT=performance.now();
 function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  if(tw){tw.k=Math.min(1,tw.k+dt/.9);const e=1-Math.pow(1-tw.k,3);setT(tw.a+(tw.b-tw.a)*e,'tw');if(tw.k>=1)tw=null}
  else if(playing){let t=T+dt*.11*dir;if(t>=1){t=1;dir=-1}if(t<=0){t=0;dir=1}setT(t,'play')}
- if(S3)S3.frame(dt);
  if(cu.classList.contains('on')){cx+=(mx-cx)*.22;cy+=(my-cy)*.22;cu.style.transform=`translate(${cx}px,${cy}px)`}
  const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`;
  requestAnimationFrame(tick)}
